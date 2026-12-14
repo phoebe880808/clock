@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- https://github.com/ACh-K/Cubic-11 俐方體11號 -->
+    <!-- https://nostalgic-css.github.io/NES.css/ 復古像素 nes.css -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新時計</title>
+    <style>
+        #clock {
+            width: 300px;
+            height: 300px;
+            background: gray;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        #hour {
+            width: 20%;
+            height: 8px;
+            background-color: pink;
+            position: absolute;
+            left: 30%;
+            top: calc(50% - 4px);
+            transform-origin: right center;
+            border-radius: 4px;
+        }
+
+        #minute {
+            width: 40%;
+            height: 6px;
+            background-color: skyblue;
+            position: absolute;
+            left: 10%;
+            top: calc(50% - 3px);
+            transform-origin: right center;
+            border-radius: 3px;
+        }
+
+        #second {
+            width: 45%;
+            height: 4px;
+            background-color: greenyellow;
+            position: absolute;
+            left: 5%;
+            top: calc(50% - 2px);
+            transform-origin: right center;
+            border-radius: 2px;
+        }
+    </style>
+
+    <!-- ================================================================
+         以下為新增：新宝島風・昭和綜藝攝影棚
+         （上方原本的 CSS 一行都沒改，這裡只是「疊加」新的樣式）
+         ================================================================ -->
+    <!-- 字型：Dela Gothic One（昭和招牌粗黑體）＋ Cubic 11 俐方體11號（像素字） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/cubic@3.0.0/dist/Cubic/result.css">
+    <style>
+        :root {
+            /* 攝影棚色票 */
+            --wall: #CFE6E1;      /* 棚內淡青色背景牆 */
+            --wall-hi: #E6F3EF;
+            --red: #E5322B;       /* 招牌紅 */
+            --yellow: #FFD12A;    /* 昭和黃 */
+            --blue: #2160D4;      /* 電視藍 */
+            --pink: #FF74A6;      /* 流行粉 */
+            --green: #19A45F;     /* 布景綠 */
+            --cream: #FFF5DA;     /* 燈泡奶油白 */
+            --ink: #231B3A;       /* 墨色描邊 */
+
+            --size: min(78vw, 44svh, 480px);   /* 時鐘直徑 */
+            --dz: clamp(8px, 1.9svh, 17px);    /* 啦啦隊員縮放 */
+
+            --display: 'Dela Gothic One', 'Hiragino Sans', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            --pixel: 'Cubic 11', 'Courier New', monospace;
+        }
+
+        @media (min-aspect-ratio: 1/1) {
+            :root { --size: min(52svh, 520px); }
+        }
+
+        @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+            :root { --size: 46svh; --dz: 7px; }
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { margin: 0; height: 100%; }
+
+        body {
+            background: var(--ink);
+            overflow: hidden;
+            font-family: var(--display);
+            color: var(--ink);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ---------- 攝影棚骨架 ---------- */
+        .studio {
+            position: relative;
+            height: 100vh;
+            height: 100svh;
+            overflow: hidden;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            isolation: isolate;
+        }
+
+        .wall {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(to bottom, var(--wall-hi), var(--wall) 55%, #BBD7D2);
+        }
+
+        /* 普普藝術網點（只在上方兩角） */
+        .wall::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255, 116, 166, .35) 0 1.7px, transparent 2.2px) 0 0 / 12px 12px;
+            -webkit-mask: radial-gradient(circle at 0 0, #000, transparent 38%), radial-gradient(circle at 100% 0, #000, transparent 38%);
+            mask: radial-gradient(circle at 0 0, #000, transparent 38%), radial-gradient(circle at 100% 0, #000, transparent 38%);
+        }
+
+        /* DISCO 模式：關燈 */
+        .wall::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 40%, #55318F 0%, #26164A 55%, #120A26 100%);
+            opacity: 0;
+            transition: opacity .6s;
+        }
+
+        .disco .wall::after { opacity: 1; }
+
+        /* ---------- 電視畫面角落 ---------- */
+        .tv-bug {
+            position: absolute;
+            z-index: 10;
+            top: 12px;
+            left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font: 22px/1 var(--pixel);
+            color: var(--ink);
+            transition: color .6s;
+        }
+
+        .tv-bug b {
+            font: 400 18px/1 var(--display);
+            color: #fff;
+            background: var(--red);
+            border-radius: 6px;
+            padding: 5px 6px 4px;
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .tv-clock {
+            position: absolute;
+            z-index: 10;
+            top: 9px;
+            right: 14px;
+            text-align: right;
+            font: 22px/1 var(--pixel);
+            color: #fff;
+            text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+                2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
+        }
+
+        .tv-clock small {
+            display: block;
+            margin-top: 4px;
+            font-size: 13px;
+            text-shadow: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink);
+        }
+
+        .studio[data-beat="1"] .tv-clock .colon { visibility: hidden; }
+
+        .disco .tv-bug { color: var(--cream); }
+
+        /* ---------- 燈泡招牌 ---------- */
+        .marquee {
+            position: relative;
+            z-index: 5;
+            padding-top: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: .12em;
+            font-size: min(19vw, 12svh, 150px);
+        }
+
+        .sign {
+            margin: 0;
+            display: flex;
+            gap: .04em;
+            font: 400 1em/1.08 var(--display);
+        }
+
+        .sign span {
+            position: relative;
+            display: block;
+            color: var(--red);
+            -webkit-text-stroke: .026em #8E0F17;
+            text-shadow: .045em .055em 0 #8E0F17, .05em .07em .16em rgba(142, 15, 23, .3);
+        }
+
+        /* 兩層燈泡交錯閃爍 */
+        .sign span::before,
+        .sign span::after {
+            content: attr(data-ch);
+            position: absolute;
+            inset: 0;
+            color: transparent;
+            -webkit-text-stroke: 0;
+            text-shadow: none;
+            background: radial-gradient(circle, #FFFDF2 0 .017em, #FFE39A .027em, rgba(255, 214, 120, 0) .048em) 0 0 / .13em .13em;
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 0 .03em rgba(255, 226, 140, .9));
+            transition: opacity .12s;
+        }
+
+        .sign span::after { background-position: .065em .065em; opacity: .2; }
+        .sign[data-phase="1"] span::before { opacity: .2; }
+        .sign[data-phase="1"] span::after { opacity: 1; }
+
+        .sign.hop span { animation: hop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .sign.hop span:nth-child(2) { animation-delay: .09s; }
+        .sign.hop span:nth-child(3) { animation-delay: .18s; }
+
+        @keyframes hop {
+            40% { transform: translateY(-.2em) rotate(-5deg); }
+            100% { transform: none; }
+        }
+
+        .twinkle {
+            font-size: .3em;
+            color: var(--yellow);
+            -webkit-text-stroke: .05em var(--ink);
+            transition: transform .15s cubic-bezier(.3, 1.8, .5, 1);
+            align-self: flex-start;
+            margin-top: .4em;
+        }
+
+        .studio[data-beat="1"] .twinkle { transform: scale(.6) rotate(36deg); }
+
+        .disco .sign span { text-shadow: .045em .055em 0 #8E0F17, 0 0 .3em rgba(255, 70, 60, .75); }
+
+        /* ---------- 中央舞台 ---------- */
+        .center-stage {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 0;
+        }
+
+        /* 斜向彩色條紋布景（V 字） */
+        .wing {
+            position: absolute;
+            z-index: 1;
+            top: calc(50% - var(--size) * .1);
+            width: 150vmax;
+            height: calc(var(--size) * .48);
+            background: linear-gradient(to bottom,
+                    var(--red) 0 16.66%, var(--cream) 0 33.33%, var(--yellow) 0 50%,
+                    var(--green) 0 66.66%, var(--blue) 0 83.33%, var(--pink) 0);
+            filter: drop-shadow(0 calc(var(--size) * .018) 0 rgba(35, 27, 58, .13));
+        }
+
+        .wing-l { right: 50%; transform-origin: 100% 100%; transform: rotate(27deg); }
+        .wing-r { left: 50%; transform-origin: 0 100%; transform: rotate(-27deg); }
+
+        .wing.low {
+            top: calc(50% + var(--size) * .26);
+            height: calc(var(--size) * .16);
+            background: linear-gradient(to bottom, var(--pink) 0 33.33%, var(--cream) 0 66.66%, var(--blue) 0);
+        }
+
+        .wing-l.low { transform: rotate(9deg); }
+        .wing-r.low { transform: rotate(-9deg); }
+
+        /* 時鐘背後的放射光芒 */
+        .rays {
+            position: absolute;
+            z-index: 2;
+            left: 50%;
+            top: 50%;
+            width: calc(var(--size) * 1.8);
+            height: calc(var(--size) * 1.8);
+            margin: calc(var(--size) * -.9) 0 0 calc(var(--size) * -.9);
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 3deg, rgba(255, 245, 218, .95) 0 7.5deg, rgba(255, 245, 218, 0) 7.5deg 15deg);
+            -webkit-mask: radial-gradient(closest-side, #000 50%, transparent 100%);
+            mask: radial-gradient(closest-side, #000 50%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .disco .rays {
+            background: repeating-conic-gradient(from 3deg, rgba(255, 116, 166, .55) 0 7.5deg, rgba(33, 96, 212, 0) 7.5deg 15deg);
+            animation: spin 30s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 彩虹階梯 */
+        .stairs {
+            position: absolute;
+            z-index: 2;
+            left: 50%;
+            top: calc(50% + var(--size) * .3);
+            width: calc(var(--size) * .56);
+            height: 100svh;
+            margin-left: calc(var(--size) * -.28);
+            --step: calc(var(--size) * .065);
+            background:
+                repeating-linear-gradient(to bottom, rgba(255, 255, 255, .55) 0 2px, transparent 2px calc(var(--step) - 4px), rgba(35, 27, 58, .22) calc(var(--step) - 4px) var(--step)),
+                linear-gradient(90deg, var(--green) 0 20%, var(--yellow) 0 40%, var(--cream) 0 60%, var(--pink) 0 80%, var(--blue) 0);
+            box-shadow: calc(var(--size) * -.03) 0 0 #E8E0C8, calc(var(--size) * .03) 0 0 #E8E0C8;
+        }
+
+        /* ---------- 時鐘本體（覆寫原本的灰色外觀） ---------- */
+        #clock {
+            width: var(--size);
+            height: var(--size);
+            background: var(--ink);
+            z-index: 5;
+            box-shadow:
+                0 0 0 calc(var(--size) * .022) var(--cream),
+                0 0 0 calc(var(--size) * .04) var(--ink),
+                calc(var(--size) * .045) calc(var(--size) * .055) 0 calc(var(--size) * .04) rgba(35, 27, 58, .2);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        #clock:focus-visible {
+            outline: 4px dashed var(--yellow);
+            outline-offset: calc(var(--size) * .07);
+        }
+
+        /* 中心蓋：紅色星星鈕 */
+        #clock::after {
+            content: '★';
+            position: absolute;
+            z-index: 4;
+            left: 50%;
+            top: 50%;
+            width: calc(var(--size) * .11);
+            height: calc(var(--size) * .11);
+            transform: translate(-50%, -50%);
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--red);
+            border: calc(var(--size) * .012) solid var(--ink);
+            box-shadow: 0 0 0 calc(var(--size) * .01) var(--cream);
+            color: var(--yellow);
+            font: calc(var(--size) * .055)/1 sans-serif;
+        }
+
+        /* 指針加上普普風黑色描邊（顏色維持原本的 pink / skyblue / greenyellow） */
+        #hour, #minute, #second { box-shadow: 0 0 0 calc(var(--size) * .009) var(--ink); }
+
+        #second::before {
+            content: '';
+            position: absolute;
+            left: 100%;
+            top: 0;
+            width: calc(var(--size) * .12);
+            height: 100%;
+            background: inherit;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 0 calc(var(--size) * .009) var(--ink);
+        }
+
+        #second::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: calc(var(--size) * .046);
+            height: calc(var(--size) * .046);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: inherit;
+            box-shadow: 0 0 0 calc(var(--size) * .009) var(--ink);
+        }
+
+        .dial {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 綜藝節目輪盤 */
+        .wheel {
+            position: absolute;
+            inset: 2.2%;
+            border-radius: 50%;
+            background:
+                repeating-conic-gradient(from -15deg, var(--ink) 0 .9deg, transparent .9deg 30deg),
+                conic-gradient(from -15deg,
+                    var(--red) 0 30deg, var(--yellow) 0 60deg, var(--blue) 0 90deg,
+                    var(--pink) 0 120deg, var(--green) 0 150deg, var(--cream) 0 180deg,
+                    var(--red) 0 210deg, var(--yellow) 0 240deg, var(--blue) 0 270deg,
+                    var(--pink) 0 300deg, var(--green) 0 330deg, var(--cream) 0 360deg);
+        }
+
+        /* 一圈跑馬燈泡 */
+        .bulbs { position: absolute; inset: 0; }
+
+        .bulb {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: calc(var(--size) * .042);
+            height: calc(var(--size) * .042);
+            margin: calc(var(--size) * -.021);
+            border-radius: 50%;
+            transform: rotate(var(--a)) translateY(calc(var(--size) * -.425));
+            background: radial-gradient(circle at 38% 34%, #fff 0 18%, #FFE6A6 42%, #C98A2A 100%);
+            box-shadow: 0 0 0 calc(var(--size) * .006) var(--ink);
+            filter: brightness(.6) saturate(.55);
+            transition: filter .08s, box-shadow .08s;
+        }
+
+        .dial[data-phase="0"] .bulb:nth-child(3n+1),
+        .dial[data-phase="1"] .bulb:nth-child(3n+2),
+        .dial[data-phase="2"] .bulb:nth-child(3n) {
+            filter: none;
+            box-shadow: 0 0 0 calc(var(--size) * .006) var(--ink), 0 0 calc(var(--size) * .035) calc(var(--size) * .008) rgba(255, 214, 110, .95);
+        }
+
+        /* 錶面：奶油白＋普普網點 */
+        .face {
+            position: absolute;
+            inset: 13%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, rgba(229, 50, 43, .15) 0 22%, transparent 26%) 0 0 / calc(var(--size) * .03) calc(var(--size) * .03),
+                var(--cream);
+            box-shadow: 0 0 0 calc(var(--size) * .016) var(--ink), inset 0 calc(var(--size) * -.03) 0 rgba(35, 27, 58, .08);
+        }
+
+        .ticks, .hticks {
+            position: absolute;
+            inset: 3%;
+            border-radius: 50%;
+        }
+
+        .ticks {
+            background: repeating-conic-gradient(from -.6deg, var(--ink) 0 1.2deg, transparent 1.2deg 6deg);
+            -webkit-mask: radial-gradient(closest-side, transparent 90%, #000 90.5%);
+            mask: radial-gradient(closest-side, transparent 90%, #000 90.5%);
+        }
+
+        .hticks {
+            background: repeating-conic-gradient(from -2.2deg, var(--red) 0 4.4deg, transparent 4.4deg 30deg);
+            -webkit-mask: radial-gradient(closest-side, transparent 81%, #000 81.5%);
+            mask: radial-gradient(closest-side, transparent 81%, #000 81.5%);
+        }
+
+        .nums { position: absolute; inset: 0; }
+
+        .num {
+            position: absolute;
+            left: calc(50% + var(--x) * var(--size));
+            top: calc(50% + var(--y) * var(--size));
+            transform: translate(-50%, -50%);
+            font: 400 calc(var(--size) * .07)/1 var(--display);
+            color: var(--blue);
+            text-shadow: calc(var(--size) * .006) calc(var(--size) * .008) 0 var(--ink);
+        }
+
+        .num:nth-child(odd) { color: var(--red); }
+        .num.major { font-size: calc(var(--size) * .09); }
+
+        .ampm {
+            position: absolute;
+            left: 50%;
+            top: 27%;
+            transform: translateX(-50%);
+            font: calc(var(--size) * .046)/1 var(--pixel);
+            letter-spacing: .1em;
+            color: var(--yellow);
+            background: var(--ink);
+            padding: .3em .45em .25em .55em;
+            border-radius: .3em;
+        }
+
+        /* 爆炸星貼紙 */
+        .badge {
+            position: absolute;
+            z-index: 6;
+            left: calc(50% + var(--size) * .3);
+            top: calc(50% - var(--size) * .58);
+            width: calc(var(--size) * .3);
+            height: calc(var(--size) * .3);
+            display: grid;
+            place-items: center;
+            background: var(--ink);
+            clip-path: polygon(50.0% 0.0%, 58.7% 12.0%, 71.7% 5.0%, 74.3% 19.5%, 89.1% 18.8%, 85.1% 33.1%, 98.7% 38.9%, 89.0% 50.0%, 98.7% 61.1%, 85.1% 66.9%, 89.1% 81.2%, 74.3% 80.5%, 71.7% 95.0%, 58.7% 88.0%, 50.0% 100.0%, 41.3% 88.0%, 28.3% 95.0%, 25.7% 80.5%, 10.9% 81.2%, 14.9% 66.9%, 1.3% 61.1%, 11.0% 50.0%, 1.3% 38.9%, 14.9% 33.1%, 10.9% 18.8%, 25.7% 19.5%, 28.3% 5.0%, 41.3% 12.0%);
+            transform: rotate(-10deg);
+            transition: transform .18s cubic-bezier(.3, 1.8, .5, 1);
+            pointer-events: none;
+        }
+
+        .badge::before {
+            content: '';
+            position: absolute;
+            inset: 6%;
+            background: var(--yellow);
+            clip-path: inherit;
+        }
+
+        .badge span {
+            position: relative;
+            font: 400 calc(var(--size) * .052)/1.15 var(--display);
+            color: var(--red);
+            text-align: center;
+        }
+
+        .badge[data-tilt="1"] { transform: rotate(5deg) scale(1.05); }
+
+        /* 「拍手」提示燈 */
+        .applause {
+            position: absolute;
+            z-index: 9;
+            left: 50%;
+            top: calc(50% - var(--size) * .16);
+            transform: translate(-50%, -50%) scale(0);
+            font: 400 calc(var(--size) * .15)/1 var(--display);
+            letter-spacing: .12em;
+            color: var(--cream);
+            background: var(--red);
+            padding: .3em .42em .26em .54em;
+            border: .06em solid var(--ink);
+            border-radius: .14em;
+            outline: .07em dotted #FFE7A0;
+            outline-offset: -.2em;
+            box-shadow: .08em .1em 0 var(--ink), 0 0 .6em rgba(255, 80, 60, .65);
+            transition: transform .25s cubic-bezier(.3, 1.8, .5, 1);
+            pointer-events: none;
+        }
+
+        .applause.on {
+            transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+            animation: flicker .22s steps(2) infinite;
+        }
+
+        @keyframes flicker { 50% { filter: brightness(1.35); } }
+
+        /* ---------- 舞台前方 ---------- */
+        .downstage { position: relative; }
+
+        .floor {
+            position: absolute;
+            z-index: 3;
+            left: 0;
+            right: 0;
+            top: calc(var(--dz) * 3.1);
+            bottom: 0;
+            overflow: hidden;
+            perspective: calc(var(--size) * 1.1);
+            perspective-origin: 50% 0;
+            background: #B6C2C3;
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55);
+        }
+
+        .floor-plane {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 400vw;
+            height: 300%;
+            margin-left: -200vw;
+            transform-origin: 50% 0;
+            transform: rotateX(62deg);
+            background:
+                linear-gradient(90deg, var(--green) 0 20%, var(--yellow) 0 40%, var(--cream) 0 60%, var(--pink) 0 80%, var(--blue) 0) 50% 0 / calc(var(--size) * .56) 100% no-repeat,
+                repeating-linear-gradient(90deg, rgba(35, 27, 58, .1) 0 2px, transparent 2px 72px),
+                repeating-linear-gradient(0deg, rgba(35, 27, 58, .1) 0 2px, transparent 2px 72px),
+                #B6C2C3;
+        }
+
+        .studio { --f1: #2A1D55; --f2: #FF74A6; }
+        .studio[data-beat="1"] { --f1: #2160D4; --f2: #2A1D55; }
+
+        .disco .floor-plane {
+            background:
+                linear-gradient(90deg, var(--green) 0 20%, var(--yellow) 0 40%, var(--cream) 0 60%, var(--pink) 0 80%, var(--blue) 0) 50% 0 / calc(var(--size) * .56) 100% no-repeat,
+                conic-gradient(var(--f1) 25%, var(--f2) 0 50%, var(--f1) 0 75%, var(--f2) 0) 0 0 / 144px 144px;
+        }
+
+        /* 角落的三角山形布景 */
+        .tent {
+            position: absolute;
+            z-index: 2;
+            bottom: calc(100% - var(--dz) * 3.1);
+            width: min(44vw, 400px);
+            aspect-ratio: 1.75;
+        }
+
+        .tent-l { left: -7vw; }
+        .tent-r { right: -7vw; }
+
+        .tent i {
+            position: absolute;
+            bottom: 0;
+            left: calc((1 - var(--k)) * 50%);
+            width: calc(var(--k) * 100%);
+            height: calc(var(--k) * 100%);
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        }
+
+        .tent i:nth-child(1) { --k: 1; background: var(--pink); }
+        .tent i:nth-child(2) { --k: .8; background: var(--cream); }
+        .tent i:nth-child(3) { --k: .6; background: var(--green); }
+        .tent i:nth-child(4) { --k: .4; background: var(--cream); }
+        .tent i:nth-child(5) { --k: .2; background: var(--blue); }
+        .tent-r i:nth-child(1) { background: var(--green); }
+        .tent-r i:nth-child(3) { background: var(--pink); }
+
+        /* ---------- 啦啦隊 ---------- */
+        .troupe {
+            position: relative;
+            z-index: 7;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: flex-end;
+            padding: 0 2vw;
+            font-size: var(--dz);
+            height: 6.4em;
+            pointer-events: none;
+        }
+
+        .dancer {
+            position: relative;
+            flex: none;
+            width: 3.3em;
+            height: 6.4em;
+            transition: translate .14s;
+        }
+
+        .dancer > i { position: absolute; display: block; }
+
+        .hair {
+            left: 50%;
+            top: .1em;
+            width: 1.5em;
+            height: 1.34em;
+            margin-left: -.75em;
+            background: var(--ink);
+            border-radius: .75em .75em .24em .24em;
+        }
+
+        .head {
+            left: 50%;
+            top: .2em;
+            width: 1.12em;
+            height: 1.2em;
+            margin-left: -.56em;
+            border-radius: 50% 50% 46% 46%;
+            background:
+                radial-gradient(circle at 24% 72%, rgba(255, 116, 166, .6) 0 .09em, transparent .12em),
+                radial-gradient(circle at 76% 72%, rgba(255, 116, 166, .6) 0 .09em, transparent .12em),
+                linear-gradient(to bottom, var(--ink) 0 40%, var(--skin) 40%);
+        }
+
+        .torso {
+            left: 50%;
+            top: 1.36em;
+            width: 1.28em;
+            height: 1.36em;
+            margin-left: -.64em;
+            background: var(--top);
+            border-radius: .42em .42em .12em .12em;
+            box-shadow: inset 0 -.12em 0 rgba(35, 27, 58, .12);
+        }
+
+        .skirt {
+            left: 50%;
+            top: 2.55em;
+            width: 2em;
+            height: 1.05em;
+            margin-left: -1em;
+            clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+            background: repeating-linear-gradient(90deg, #fff 0 .2em, #DCE1EE .2em .28em);
+        }
+
+        .leg {
+            top: 3.4em;
+            width: .34em;
+            height: 2.95em;
+            border-radius: .1em .1em .14em .14em;
+            background: linear-gradient(to bottom, var(--skin) 0 70%, #fff 70% 91%, var(--ink) 91%);
+            transform-origin: 50% 0;
+            transition: transform .14s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .leg-l { left: calc(50% - .48em); }
+        .leg-r { left: calc(50% + .14em); }
+
+        .arm {
+            top: 1.5em;
+            width: .3em;
+            height: 1.55em;
+            border-radius: .15em;
+            background: linear-gradient(to bottom, var(--top) 0 26%, var(--skin) 26%);
+            transform-origin: 50% .15em;
+            transition: transform .14s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .arm-l { left: calc(50% - .86em); }
+        .arm-r { left: calc(50% + .56em); }
+
+        .pom {
+            position: absolute;
+            left: 50%;
+            bottom: -.55em;
+            width: 1.3em;
+            height: 1.3em;
+            margin-left: -.65em;
+            clip-path: polygon(50.0% 0.0%, 58.7% 12.0%, 71.7% 5.0%, 74.3% 19.5%, 89.1% 18.8%, 85.1% 33.1%, 98.7% 38.9%, 89.0% 50.0%, 98.7% 61.1%, 85.1% 66.9%, 89.1% 81.2%, 74.3% 80.5%, 71.7% 95.0%, 58.7% 88.0%, 50.0% 100.0%, 41.3% 88.0%, 28.3% 95.0%, 25.7% 80.5%, 10.9% 81.2%, 14.9% 66.9%, 1.3% 61.1%, 11.0% 50.0%, 1.3% 38.9%, 14.9% 33.1%, 10.9% 18.8%, 25.7% 19.5%, 28.3% 5.0%, 41.3% 12.0%);
+            background: repeating-conic-gradient(var(--p1) 0 10deg, var(--p2) 10deg 20deg);
+        }
+
+        .pom-a { --p1: #FF8A1F; --p2: #FFC15A; }
+        .pom-b { --p1: #FFFFFF; --p2: #D6DCEC; }
+
+        .dancer[data-pose="a"] { translate: 0 -.14em; }
+        .dancer[data-pose="a"] .arm-l { transform: rotate(150deg); }
+        .dancer[data-pose="a"] .arm-r { transform: rotate(-28deg); }
+        .dancer[data-pose="a"] .leg-l { transform: rotate(16deg); }
+        .dancer[data-pose="b"] .arm-l { transform: rotate(28deg); }
+        .dancer[data-pose="b"] .arm-r { transform: rotate(-150deg); }
+        .dancer[data-pose="b"] .leg-r { transform: rotate(-16deg); }
+
+        .dancer.jump { animation: jump .7s cubic-bezier(.3, .7, .4, 1); }
+        .dancer.jump .arm-l { transform: rotate(165deg); }
+        .dancer.jump .arm-r { transform: rotate(-165deg); }
+        .dancer.jump .leg-l { transform: rotate(24deg); }
+        .dancer.jump .leg-r { transform: rotate(-24deg); }
+
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            35%, 55% { transform: translateY(-1.9em); }
+        }
+
+        @media (max-width: 600px) { .dancer:nth-child(n+6) { display: none; } }
+        @media (min-width: 601px) and (max-width: 1000px) { .dancer:nth-child(n+8) { display: none; } }
+
+        /* ---------- 字幕條＋控制台 ---------- */
+        .bottom {
+            position: relative;
+            z-index: 8;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 18px;
+            padding: 6px 20px 16px;
+        }
+
+        .telop {
+            display: flex;
+            align-items: center;
+            gap: .4em;
+            font-size: clamp(22px, 6.6vw, 44px);
+        }
+
+        .telop-tag {
+            font: .42em/1 var(--pixel);
+            color: var(--cream);
+            background: var(--red);
+            padding: .35em .5em .3em;
+            transform: rotate(-5deg);
+            box-shadow: .14em .14em 0 var(--ink);
+            white-space: nowrap;
+        }
+
+        .telop-time {
+            font: 400 1em/1.1 var(--display);
+            font-variant-numeric: tabular-nums;
+            color: var(--yellow);
+            white-space: nowrap;
+            text-shadow:
+                .05em 0 0 var(--ink), -.05em 0 0 var(--ink), 0 .05em 0 var(--ink), 0 -.05em 0 var(--ink),
+                .035em .035em 0 var(--ink), -.035em .035em 0 var(--ink), .035em -.035em 0 var(--ink), -.035em -.035em 0 var(--ink),
+                .1em 0 0 #fff, .087em .05em 0 #fff, .05em .087em 0 #fff, 0 .1em 0 #fff, -.05em .087em 0 #fff, -.087em .05em 0 #fff,
+                -.1em 0 0 #fff, -.087em -.05em 0 #fff, -.05em -.087em 0 #fff, 0 -.1em 0 #fff, .05em -.087em 0 #fff, .087em -.05em 0 #fff,
+                .1em .15em 0 rgba(35, 27, 58, .35);
+        }
+
+        .console { display: flex; gap: 10px; }
+
+        .btn {
+            --cap: var(--yellow);
+            position: relative;
+            min-width: 66px;
+            min-height: 46px;
+            padding: 12px 14px 10px;
+            font: 400 15px/1 var(--display);
+            color: var(--ink);
+            background: var(--cap);
+            border: 3px solid var(--ink);
+            border-radius: 12px;
+            box-shadow: 0 5px 0 var(--ink), inset 0 -4px 0 rgba(35, 27, 58, .18), inset 0 3px 0 rgba(255, 255, 255, .45);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform .06s, box-shadow .06s;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--ink), inset 0 -2px 0 rgba(35, 27, 58, .18), inset 0 3px 0 rgba(255, 255, 255, .45);
+        }
+
+        .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+        .disco .btn:focus-visible { outline-color: var(--cream); }
+
+        .btn-clap { --cap: var(--red); color: var(--cream); }
+        .btn-spin { --cap: var(--yellow); }
+        .btn-disco { --cap: var(--pink); }
+        .btn-sound { --cap: var(--blue); color: var(--cream); }
+
+        /* 開關按鈕上的小指示燈 */
+        .btn[aria-pressed]::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(35, 27, 58, .4);
+        }
+
+        .btn[aria-pressed="true"]::after { background: #FFF7C2; box-shadow: 0 0 8px 2px #FFE27A; }
+
+        @media (min-width: 1000px) {
+            :root { --dz: clamp(8px, 2.1svh, 20px); }
+            .tv-bug { top: 18px; left: 22px; }
+            .tv-clock { top: 15px; right: 22px; font-size: 33px; }
+            .tv-clock small { font-size: 16px; }
+            .console { gap: 14px; }
+            .btn { font-size: 18px; min-width: 84px; min-height: 54px; padding: 14px 18px 12px; }
+            .bottom { padding: 6px 28px 22px; }
+        }
+
+        @media (max-width: 640px) {
+            .bottom { justify-content: center; padding: 4px 10px 14px; gap: 10px; }
+            .telop { width: 100%; justify-content: center; }
+            .console { gap: 8px; }
+            .btn { min-width: 0; padding: 12px 10px 10px; font-size: clamp(13px, 3.8vw, 15px); }
+        }
+
+        @media (max-width: 350px) {
+            .console { gap: 6px; }
+            .btn { padding: 11px 7px 9px; font-size: 12px; }
+        }
+
+        /* ---------- DISCO 燈光 ---------- */
+        .spots { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .6s; }
+        .disco .spots { opacity: 1; }
+
+        .spot {
+            position: absolute;
+            top: -10%;
+            width: 46vmax;
+            height: 130%;
+            margin-left: -23vmax;
+            transform-origin: 50% 0;
+            clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+            mix-blend-mode: screen;
+        }
+
+        .spot-l { left: 8%; background: linear-gradient(to bottom, rgba(255, 116, 166, .7), rgba(255, 116, 166, 0) 80%); --from: -32deg; --to: -6deg; }
+        .spot-r { left: 92%; background: linear-gradient(to bottom, rgba(90, 200, 255, .65), rgba(90, 200, 255, 0) 80%); --from: 32deg; --to: 6deg; }
+        .disco .spot { animation: sweep 2s ease-in-out infinite alternate; }
+        .disco .spot-r { animation-delay: -1s; }
+
+        @keyframes sweep {
+            from { transform: rotate(var(--from)); }
+            to { transform: rotate(var(--to)); }
+        }
+
+        .sparkles {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .6s;
+            mix-blend-mode: screen;
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, .95) 0 1.5px, transparent 2.5px) 0 0 / 53px 47px,
+                radial-gradient(circle, rgba(255, 230, 160, .85) 0 1px, transparent 2px) 20px 30px / 37px 61px;
+        }
+
+        .disco .sparkles { opacity: .85; animation: drift 9s linear infinite; }
+        @keyframes drift { to { background-position: 530px 94px, -370px 152px; } }
+
+        .mirrorball {
+            position: absolute;
+            z-index: 4;
+            top: 0;
+            left: 50%;
+            width: 48px;
+            margin-left: -24px;
+            transform: translateY(-110%);
+            transition: transform .8s cubic-bezier(.3, 1.4, .5, 1);
+            pointer-events: none;
+        }
+
+        .mirrorball::before {
+            content: '';
+            display: block;
+            width: 2px;
+            height: calc(52px + min(19vw, 12svh, 150px) * 1.12);
+            margin: 0 auto;
+            background: #8C93B5;
+        }
+
+        .mirrorball i {
+            display: block;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background:
+                repeating-linear-gradient(90deg, rgba(35, 27, 58, .3) 0 1px, transparent 1px 8px),
+                repeating-linear-gradient(0deg, rgba(35, 27, 58, .3) 0 1px, transparent 1px 8px),
+                radial-gradient(circle at 34% 30%, #fff, #C9D2E6 40%, #5E6890 100%);
+            box-shadow: 0 0 22px 4px rgba(255, 255, 255, .45);
+        }
+
+        .disco .mirrorball { transform: translateY(0); }
+        .disco .mirrorball i { animation: ballspin 2.4s linear infinite; }
+        @keyframes ballspin { to { background-position: 48px 0, 0 0, 0 0; } }
+
+        /* ---------- 映像管質感 ---------- */
+        .crt {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            background:
+                repeating-linear-gradient(to bottom, rgba(35, 27, 58, .06) 0 1px, transparent 1px 3px),
+                radial-gradient(ellipse at center, transparent 62%, rgba(35, 27, 58, .3) 100%);
+        }
+
+        #confetti {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+            .troupe { display: none; }
+            .floor { top: 0; }
+            .tent { bottom: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .dancer, .dancer *, .badge, .twinkle { transition: none !important; animation: none !important; }
+            .disco .rays, .disco .spot, .disco .sparkles, .disco .mirrorball i, .sign.hop span, .applause.on { animation: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="studio" id="studio" data-beat="0">
+        <!-- 布景 -->
+        <div class="wall" aria-hidden="true"></div>
+        <div class="spots" aria-hidden="true"><i class="spot spot-l"></i><i class="spot spot-r"></i></div>
+        <div class="sparkles" aria-hidden="true"></div>
+        <div class="mirrorball" aria-hidden="true"><i></i></div>
+
+        <div class="tv-bug" aria-hidden="true"><b>生</b>放送</div>
+        <div class="tv-clock" id="tvClock" aria-hidden="true">--:--</div>
+
+        <header class="marquee">
+            <span class="twinkle" aria-hidden="true">★</span>
+            <h1 class="sign" id="sign" data-phase="0" aria-label="新時計">
+                <span data-ch="新">新</span><span data-ch="時">時</span><span data-ch="計">計</span>
+            </h1>
+            <span class="twinkle" aria-hidden="true">★</span>
+        </header>
+
+        <main class="center-stage">
+            <div class="wing wing-l" aria-hidden="true"></div>
+            <div class="wing wing-r" aria-hidden="true"></div>
+            <div class="wing wing-l low" aria-hidden="true"></div>
+            <div class="wing wing-r low" aria-hidden="true"></div>
+            <div class="rays" aria-hidden="true"></div>
+            <div class="stairs" aria-hidden="true"></div>
+
+            <!-- ▼ 原本的時鐘 HTML（完整保留） -->
+            <div id="clock">
+                <div id="hour"></div>
+                <div id="minute"></div>
+                <div id="second"></div>
+            </div>
+            <!-- ▲ 原本的時鐘 HTML -->
+
+            <div class="badge" id="badge" aria-hidden="true"><span>秒針<br>つき！</span></div>
+            <div class="applause" id="applause" aria-hidden="true">拍手</div>
+        </main>
+
+        <div class="downstage">
+            <div class="tent tent-l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tent tent-r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="floor" aria-hidden="true"><div class="floor-plane"></div></div>
+            <div class="troupe" id="troupe" aria-hidden="true"></div>
+
+            <footer class="bottom">
+                <div class="telop">
+                    <span class="telop-tag">現在時刻</span>
+                    <span class="telop-time" id="telopTime">--</span>
+                </div>
+                <nav class="console" aria-label="スタジオ操作盤">
+                    <button class="btn btn-clap" id="btnClap" type="button">拍手</button>
+                    <button class="btn btn-spin" id="btnSpin" type="button">ルーレット</button>
+                    <button class="btn btn-disco" id="btnDisco" type="button" aria-pressed="false">ディスコ</button>
+                    <button class="btn btn-sound" id="btnSound" type="button" aria-pressed="false">サウンド</button>
+                </nav>
+            </footer>
+        </div>
+
+        <div class="crt" aria-hidden="true"></div>
+        <canvas id="confetti" aria-hidden="true"></canvas>
+    </div>
+
+    <script>
+        const hour = document.getElementById('hour')
+        const minute = document.getElementById('minute')
+        const second = document.getElementById('second')
+
+        const clock = () => {
+            // 不帶參數時，會取得電腦當下的日期和時間
+            const date = new Date()
+
+            // 從 date 物件中取出目前的時、分、秒，各存成一個變數
+            // 小時，0 到 23
+            const h = date.getHours()
+            // 分鐘，0 到 59
+            const m = date.getMinutes()
+            // 秒鐘，0 到 59
+            const s = date.getSeconds()
+
+            // 因為 rotate 0 在九點中的位置，相差了 90 度，所以要加 90 度修正
+            // 時鐘 360 度，顯示 12 小時，360/12 => 一個小時走 30 度
+            hour.style.transform = `rotate(${h * 30 + 90}deg)`
+            minute.style.transform = `rotate(${m * 6 + 90}deg)`
+            second.style.transform = `rotate(${s * 6 + 90}deg)`
+        }
+        setInterval(clock, 1000)
+        clock()
+    </script>
+
+    <script>
+        // ================================================================
+        // 以下為新增：攝影棚的動畫與互動
+        // 上方原本的 clock() 完全沒改；這裡用 MutationObserver 監聽秒針，
+        // 秒針每動一次，整個攝影棚就跟著「打一拍」。
+        // ================================================================
+        ; (() => {
+            const $ = (sel) => document.querySelector(sel)
+            const studio = $('#studio')
+            const clockEl = document.getElementById('clock')
+            const secondHand = document.getElementById('second')
+            const sign = $('#sign')
+            const badge = $('#badge')
+            const applauseSign = $('#applause')
+            const telopTime = $('#telopTime')
+            const tvClock = $('#tvClock')
+            const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+            const pad = (n) => String(n).padStart(2, '0')
+
+            // ---------- 1. 錶盤裝飾（放在指針下面） ----------
+            const dial = document.createElement('div')
+            dial.className = 'dial'
+            dial.dataset.phase = '0'
+            dial.setAttribute('aria-hidden', 'true')
+            dial.innerHTML = '<div class="wheel"></div><div class="bulbs"></div>' +
+                '<div class="face"><div class="ticks"></div><div class="hticks"></div><div class="nums"></div><div class="ampm"></div></div>'
+            clockEl.prepend(dial)
+
+            const wheel = dial.querySelector('.wheel')
+            const ampm = dial.querySelector('.ampm')
+
+            for (let i = 0; i < 24; i++) {
+                const b = document.createElement('i')
+                b.className = 'bulb'
+                b.style.setProperty('--a', i * 15 + 'deg')
+                dial.querySelector('.bulbs').appendChild(b)
+            }
+
+            for (let n = 1; n <= 12; n++) {
+                const a = n * Math.PI / 6
+                const el = document.createElement('span')
+                el.className = 'num' + (n % 3 === 0 ? ' major' : '')
+                el.textContent = n
+                el.style.setProperty('--x', (Math.sin(a) * .255).toFixed(4))
+                el.style.setProperty('--y', (-Math.cos(a) * .255).toFixed(4))
+                dial.querySelector('.nums').appendChild(el)
+            }
+
+            clockEl.tabIndex = 0
+            clockEl.setAttribute('role', 'button')
+            clockEl.setAttribute('aria-label', '時計：タップするとルーレットが回ります')
+
+            // ---------- 2. 啦啦隊 ----------
+            const troupe = $('#troupe')
+            const tops = ['var(--yellow)', 'var(--pink)']
+            const skins = ['#F6CDAE', '#EDB892', '#F9D9BF']
+            for (let i = 0; i < 9; i++) {
+                const d = document.createElement('div')
+                d.className = 'dancer'
+                d.style.setProperty('--top', tops[i % 2])
+                d.style.setProperty('--skin', skins[i % 3])
+                d.innerHTML =
+                    '<i class="arm arm-l"><b class="pom ' + (i % 2 ? 'pom-b' : 'pom-a') + '"></b></i>' +
+                    '<i class="arm arm-r"><b class="pom ' + (i % 2 ? 'pom-a' : 'pom-b') + '"></b></i>' +
+                    '<i class="leg leg-l"></i><i class="leg leg-r"></i>' +
+                    '<i class="skirt"></i><i class="torso"></i><i class="hair"></i><i class="head"></i>'
+                troupe.appendChild(d)
+            }
+            const dancers = [...troupe.children]
+
+            let step = 0
+            const poseDancers = () => {
+                if (reduceMotion) return
+                step++
+                dancers.forEach((d, i) => { d.dataset.pose = (step + i) % 2 ? 'a' : 'b' })
+            }
+
+            const jumpAll = () => {
+                if (reduceMotion) return
+                dancers.forEach((d, i) => {
+                    d.classList.remove('jump')
+                    void d.offsetWidth
+                    setTimeout(() => d.classList.add('jump'), i * 45)
+                    setTimeout(() => d.classList.remove('jump'), 750 + i * 45)
+                })
+            }
+
+            const hopSign = () => {
+                sign.classList.remove('hop')
+                void sign.offsetWidth
+                sign.classList.add('hop')
+            }
+
+            // ---------- 3. 彩紙 ----------
+            const cv = $('#confetti')
+            const cx = cv.getContext('2d')
+            const COLORS = ['#E5322B', '#FFD12A', '#2160D4', '#FF74A6', '#19A45F', '#FFF5DA']
+            let parts = [], raf = 0, W = 0, H = 0
+
+            const fit = () => {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2)
+                W = studio.clientWidth
+                H = studio.clientHeight
+                cv.width = W * dpr
+                cv.height = H * dpr
+                cx.setTransform(dpr, 0, 0, dpr, 0, 0)
+            }
+            fit()
+            addEventListener('resize', fit)
+
+            const spawn = (x, y, vx, vy) => {
+                if (parts.length > 700) return
+                parts.push({
+                    x, y, vx, vy,
+                    r: Math.random() * 6.28, vr: (Math.random() - .5) * .3,
+                    w: 6 + Math.random() * 7, h: 4 + Math.random() * 5,
+                    c: COLORS[Math.random() * COLORS.length | 0],
+                    star: Math.random() < .18, t: Math.random() * 100
+                })
+            }
+
+            const drawStar = (r) => {
+                cx.beginPath()
+                for (let i = 0; i < 10; i++) {
+                    const a = i * Math.PI / 5 - Math.PI / 2
+                    const rr = i % 2 ? r * .45 : r
+                    cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr)
+                }
+                cx.closePath()
+                cx.fill()
+            }
+
+            const tick = () => {
+                cx.clearRect(0, 0, W, H)
+                for (const p of parts) {
+                    p.t++
+                    p.vx *= .985
+                    p.vy = Math.min(p.vy + .28, 4.2)
+                    p.x += p.vx + Math.sin(p.t * .08) * .6
+                    p.y += p.vy
+                    p.r += p.vr
+                    cx.save()
+                    cx.translate(p.x, p.y)
+                    cx.rotate(p.r)
+                    cx.scale(1, Math.cos(p.t * .12))
+                    cx.fillStyle = p.c
+                    if (p.star) drawStar(p.w * .8)
+                    else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h)
+                    cx.restore()
+                }
+                parts = parts.filter((p) => p.y < H + 30)
+                raf = parts.length ? requestAnimationFrame(tick) : 0
+                if (!raf) cx.clearRect(0, 0, W, H)
+            }
+            const run = () => { if (!raf) raf = requestAnimationFrame(tick) }
+            const amount = (n) => reduceMotion ? Math.round(n / 5) : n
+
+            const burstFrom = (x, y, n) => {
+                for (let i = 0; i < amount(n); i++) {
+                    const a = Math.random() * Math.PI * 2
+                    const sp = 4 + Math.random() * 10
+                    spawn(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 5)
+                }
+                run()
+            }
+
+            const cannons = (n) => {
+                for (let i = 0; i < amount(n); i++) {
+                    const dir = i % 2 ? -1 : 1
+                    const a = -Math.PI / 2 + dir * (.2 + Math.random() * .4)
+                    const sp = 13 + Math.random() * 10
+                    spawn(dir > 0 ? 0 : W, H - 40, Math.cos(a) * sp, Math.sin(a) * sp)
+                }
+                run()
+            }
+
+            const rain = (n) => {
+                for (let i = 0; i < amount(n); i++) {
+                    spawn(Math.random() * W, -20 - Math.random() * H * .4, (Math.random() - .5) * 2, 1 + Math.random() * 2)
+                }
+                run()
+            }
+
+            const clockCenter = () => {
+                const r = clockEl.getBoundingClientRect()
+                const s = studio.getBoundingClientRect()
+                return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 2]
+            }
+
+            // ---------- 4. 聲音（Web Audio，自己合成，不用音檔） ----------
+            let ac = null, master = null, noiseBuf = null
+            let soundOn = false
+
+            const ensureAudio = () => {
+                if (!ac) {
+                    const AC = window.AudioContext || window.webkitAudioContext
+                    if (!AC) return false
+                    ac = new AC()
+                    master = ac.createGain()
+                    master.gain.value = .55
+                    const comp = ac.createDynamicsCompressor()
+                    master.connect(comp)
+                    comp.connect(ac.destination)
+                    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate)
+                    const data = noiseBuf.getChannelData(0)
+                    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+                }
+                if (ac.state === 'suspended') ac.resume()
+                return true
+            }
+
+            const tone = (freq, t, dur, type = 'square', vol = .08) => {
+                const o = ac.createOscillator(), g = ac.createGain()
+                o.type = type
+                o.frequency.setValueAtTime(freq, t)
+                g.gain.setValueAtTime(vol, t)
+                g.gain.exponentialRampToValueAtTime(.0001, t + dur)
+                o.connect(g).connect(master)
+                o.start(t)
+                o.stop(t + dur + .03)
+            }
+
+            const noise = (t, dur, vol, type, freq, q = .8) => {
+                const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain()
+                src.buffer = noiseBuf
+                f.type = type
+                f.frequency.value = freq
+                f.Q.value = q
+                g.gain.setValueAtTime(vol, t)
+                g.gain.exponentialRampToValueAtTime(.0001, t + dur)
+                src.connect(f).connect(g).connect(master)
+                src.start(t, Math.random() * .5)
+                src.stop(t + dur + .03)
+            }
+
+            const sfx = {
+                tick(alt) { tone(alt ? 1320 : 990, ac.currentTime + .01, .045, 'triangle', .08) },
+                kick(t) {
+                    const o = ac.createOscillator(), g = ac.createGain()
+                    o.frequency.setValueAtTime(160, t)
+                    o.frequency.exponentialRampToValueAtTime(42, t + .18)
+                    g.gain.setValueAtTime(.9, t)
+                    g.gain.exponentialRampToValueAtTime(.001, t + .32)
+                    o.connect(g).connect(master)
+                    o.start(t)
+                    o.stop(t + .35)
+                },
+                hat(t) { noise(t, .06, .16, 'highpass', 7500) },
+                clap(t, vol = .32) { noise(t, .04, vol, 'bandpass', 1200 + Math.random() * 900, 1.3) },
+                bass(freq, t) {
+                    const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain()
+                    o.type = 'sawtooth'
+                    o.frequency.value = freq
+                    f.type = 'lowpass'
+                    f.frequency.setValueAtTime(1400, t)
+                    f.frequency.exponentialRampToValueAtTime(300, t + .18)
+                    g.gain.setValueAtTime(.12, t)
+                    g.gain.exponentialRampToValueAtTime(.001, t + .22)
+                    o.connect(f).connect(g).connect(master)
+                    o.start(t)
+                    o.stop(t + .25)
+                },
+                chime() {
+                    const t = ac.currentTime + .02
+                    tone(1318.5, t, .25, 'sine', .18)
+                    tone(1046.5, t + .18, .4, 'sine', .18)
+                },
+                fanfare() {
+                    const t = ac.currentTime + .02;
+                    [523.25, 659.25, 783.99].forEach((f, i) => tone(f, t + i * .09, .16, 'square', .06));
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(f, t + .3, .6, 'square', .045))
+                },
+                applause() {
+                    const t = ac.currentTime + .02
+                    for (let i = 0; i < 90; i++) sfx.clap(t + Math.pow(Math.random(), 1.6) * 2.4, .12 + Math.random() * .2)
+                },
+                ratchet(total) {
+                    let t = ac.currentTime + .02, dt = .028
+                    const end = t + total
+                    while (t < end) { tone(2400, t, .012, 'square', .05); t += dt; dt *= 1.07 }
+                }
+            }
+
+            // DISCO：每秒兩拍（120 BPM），跟著時鐘的秒數走
+            const roots = [110, 87.31, 130.81, 98]
+            const discoBar = (s) => {
+                const t = ac.currentTime + .03
+                const root = roots[Math.floor(s / 4) % 4]
+                sfx.kick(t); sfx.bass(root, t)
+                sfx.hat(t + .25); sfx.bass(root * 2, t + .25)
+                sfx.kick(t + .5); sfx.clap(t + .5); sfx.bass(root, t + .5)
+                sfx.hat(t + .75); sfx.bass(root * 2, t + .75)
+            }
+
+            // ---------- 5. 節目效果 ----------
+            let applauseTimer = 0
+            const applause = () => {
+                applauseSign.classList.add('on')
+                clearTimeout(applauseTimer)
+                applauseTimer = setTimeout(() => applauseSign.classList.remove('on'), 2400)
+                cannons(160)
+                jumpAll()
+                if (soundOn) sfx.applause()
+            }
+
+            let spinning = false, frenzy = 0
+            const spinWheel = () => {
+                if (spinning) return
+                spinning = true
+                const [x, y] = clockCenter()
+                if (reduceMotion) {
+                    burstFrom(x, y, 60)
+                    if (soundOn) sfx.fanfare()
+                    spinning = false
+                    return
+                }
+                const deg = (3 + Math.floor(Math.random() * 2)) * 360 + 180 * Math.round(Math.random())
+                const duration = 2600
+                const anim = wheel.animate(
+                    [{ transform: 'rotate(0deg)' }, { transform: `rotate(${deg}deg)` }],
+                    { duration, easing: 'cubic-bezier(.12, .75, .18, 1)' }
+                )
+                let k = 0
+                frenzy = setInterval(() => { dial.dataset.phase = String(k++ % 3) }, 60)
+                if (soundOn) sfx.ratchet(duration / 1000 - .2)
+                anim.onfinish = () => {
+                    clearInterval(frenzy)
+                    spinning = false
+                    burstFrom(x, y, 120)
+                    jumpAll()
+                    hopSign()
+                    if (soundOn) sfx.fanfare()
+                }
+            }
+
+            // ---------- 6. 每一拍 ----------
+            let beat = 0, lastSec = -1, discoOn = false
+            const onBeat = () => {
+                const now = new Date()
+                const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds()
+                if (s === lastSec) return
+                const first = lastSec === -1
+                lastSec = s
+                beat++
+
+                if (!spinning) dial.dataset.phase = String(beat % 3)
+                sign.dataset.phase = String(beat % 2)
+                badge.dataset.tilt = String(beat % 2)
+                studio.dataset.beat = String(beat % 2)
+                poseDancers()
+                if (discoOn) setTimeout(poseDancers, 500)
+
+                const ap = h < 12 ? '午前' : '午後'
+                const h12 = h % 12 === 0 ? 12 : h % 12
+                ampm.textContent = ap
+                telopTime.textContent = `${ap}${h12}時${pad(m)}分${pad(s)}秒`
+                tvClock.innerHTML = `${pad(h)}<span class="colon">:</span>${pad(m)}` +
+                    `<small>${now.getMonth() + 1}月${now.getDate()}日（${'日月火水木金土'[now.getDay()]}）</small>`
+
+                if (soundOn) discoOn ? discoBar(s) : sfx.tick(beat % 2)
+
+                if (!first && s === 0) {
+                    // 整分：招牌跳一下、全員跳躍、灑彩紙；整點再加碼掌聲
+                    hopSign()
+                    jumpAll()
+                    rain(m === 0 ? 200 : 70)
+                    if (soundOn) sfx.fanfare()
+                    if (m === 0) applause()
+                }
+            }
+
+            new MutationObserver(onBeat).observe(secondHand, { attributes: true, attributeFilter: ['style'] })
+            onBeat()
+
+            // ---------- 7. 控制台 ----------
+            clockEl.addEventListener('click', spinWheel)
+            clockEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spinWheel() }
+            })
+
+            $('#btnClap').addEventListener('click', applause)
+            $('#btnSpin').addEventListener('click', spinWheel)
+
+            const btnDisco = $('#btnDisco')
+            btnDisco.addEventListener('click', () => {
+                discoOn = !discoOn
+                studio.classList.toggle('disco', discoOn)
+                btnDisco.setAttribute('aria-pressed', String(discoOn))
+                if (discoOn) rain(50)
+            })
+
+            const btnSound = $('#btnSound')
+            btnSound.addEventListener('click', () => {
+                if (!ensureAudio()) return
+                soundOn = !soundOn
+                btnSound.setAttribute('aria-pressed', String(soundOn))
+                if (soundOn) sfx.chime()
+            })
+        })()
+    </script>
+</body>
+
+</html>
